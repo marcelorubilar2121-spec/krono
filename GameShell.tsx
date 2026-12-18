@@ -18,7 +18,6 @@ import {
   calculateDistanceMeters,
   DEFAULT_FALLBACK_COORDS,
   DINO_WILD_RADIUS_METERS,
-  esCoordenadaEnArgentina,
   HAUNTED_HORROR_RADIUS_METERS,
   MONSTER_CHASE_RADIUS_METERS,
   UNLOCK_RADIUS_METERS,
@@ -83,10 +82,25 @@ const USER_GRANTED_UNLOCK_IDS = [
   "guerra-civil-santiago-1891",
 ] as const;
 
+const SANTIAGO_CENTER_COORDS: Coordinates = {
+  lat: -33.4378,
+  lng: -70.6504,
+};
+
+function esCoordenadaEnArgentina(coords: Coordinates): boolean {
+  return coords.lng > -69.95;
+}
+
+const SAFE_DEFAULT_COORDS: Coordinates = esCoordenadaEnArgentina(
+  DEFAULT_FALLBACK_COORDS
+)
+  ? SANTIAGO_CENTER_COORDS
+  : DEFAULT_FALLBACK_COORDS;
+
 export function GameShell() {
   const [progress, setProgress] = useState<PlayerProgress>(EMPTY_PROGRESS);
   const [userCoords, setUserCoords] = useState<Coordinates>(
-    DEFAULT_FALLBACK_COORDS
+    SAFE_DEFAULT_COORDS
   );
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>("locating");
   const [isVirtualMode, setIsVirtualMode] = useState<boolean>(false);
@@ -236,7 +250,7 @@ export function GameShell() {
       const safeSavedOrigin =
         saved.originCoords && !esCoordenadaEnArgentina(saved.originCoords)
           ? saved.originCoords
-          : DEFAULT_FALLBACK_COORDS;
+          : SAFE_DEFAULT_COORDS;
       originCoordsRef.current = safeSavedOrigin;
       const cleanedTreasures = mergeFixedLandmarks(
         saved.treasures,
@@ -254,7 +268,7 @@ export function GameShell() {
       setUserCoords(safeSavedOrigin);
       setRecenterSignal((n) => n + 1);
     } else {
-      setUserCoords(DEFAULT_FALLBACK_COORDS);
+      setUserCoords(SAFE_DEFAULT_COORDS);
     }
     setHydrated(true);
 
@@ -262,9 +276,9 @@ export function GameShell() {
     const fallbackTimer = window.setTimeout(() => {
       if (!hasCenteredOnGpsRef.current && !isVirtualModeRef.current) {
         setGpsStatus("fallback");
-        setUserCoords(DEFAULT_FALLBACK_COORDS);
+        setUserCoords(SAFE_DEFAULT_COORDS);
         if (!hasInitializedTreasuresRef.current) {
-          spawnTreasuresAround(DEFAULT_FALLBACK_COORDS, true);
+          spawnTreasuresAround(SAFE_DEFAULT_COORDS, true);
         }
         setRecenterSignal((n) => n + 1);
       }
@@ -273,8 +287,8 @@ export function GameShell() {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       window.clearTimeout(fallbackTimer);
       setGpsStatus("fallback");
-      setUserCoords(DEFAULT_FALLBACK_COORDS);
-      spawnTreasuresAround(DEFAULT_FALLBACK_COORDS, true);
+      setUserCoords(SAFE_DEFAULT_COORDS);
+      spawnTreasuresAround(SAFE_DEFAULT_COORDS, true);
       setRecenterSignal((n) => n + 1);
       return;
     }
@@ -321,10 +335,10 @@ export function GameShell() {
         window.clearTimeout(fallbackTimer);
         if (!isVirtualModeRef.current) {
           setGpsStatus("fallback");
-          setUserCoords(DEFAULT_FALLBACK_COORDS);
+          setUserCoords(SAFE_DEFAULT_COORDS);
           setRecenterSignal((n) => n + 1);
         }
-        spawnTreasuresAround(DEFAULT_FALLBACK_COORDS, true);
+        spawnTreasuresAround(SAFE_DEFAULT_COORDS, true);
       },
       {
         enableHighAccuracy: true,
@@ -1425,7 +1439,7 @@ export function GameShell() {
           if (nextTab === "mapa") {
             if (!isVirtualModeRef.current) {
               const targetCoords =
-                lastLiveGpsCoordsRef.current ?? DEFAULT_FALLBACK_COORDS;
+                lastLiveGpsCoordsRef.current ?? SAFE_DEFAULT_COORDS;
               setUserCoords(targetCoords);
             }
             setIsMapPanned(false);
