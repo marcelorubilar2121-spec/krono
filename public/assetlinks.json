@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.vercel.krono_tau_red.twa",
-        "sha256_cert_fingerprints": ["B0:5B:E7:6D:58:E0:E8:20:EA:8D:A9:12:04:A7:07:E7:FE:2D:E9:4C:6B:EC:11:BD:F6:07:D5:3B:74:49:5A:73"]
-      }
-    }]
